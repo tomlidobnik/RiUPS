@@ -1,6 +1,7 @@
 import { describeBond, describeProperty } from '../logic/describeSubstance.js'
 import { formatEquation } from '../logic/combine.js'
-import { getFeatured, getSubstance, recipes } from '../logic/gameData.js'
+import { atoms, getFeatured, getSubstance, recipes } from '../logic/gameData.js'
+import { formatMolarMass, molarMass } from '../logic/molarMass.js'
 import FeaturedContent from './FeaturedContent.jsx'
 import MoleculePreview from './MoleculePreview.jsx'
 import './SubstanceDetails.css'
@@ -41,6 +42,7 @@ function SubstanceDetails({ substance, discoveredAt }) {
     : null
   const madeFrom = recipe ? recipe.reactants.map((id) => getSubstance(id)?.formula ?? id).join(' + ') : null
 
+  const mass = formatMolarMass(molarMass(substance.id, atoms))
   const featured = getFeatured(substance.id)
   const discoveredLabel = discoveredAt ? new Date(discoveredAt).toLocaleString('sl-SI') : null
 
@@ -62,6 +64,9 @@ function SubstanceDetails({ substance, discoveredAt }) {
         {head}
         {equation && <p className="substance-details__equation">{equation}</p>}
         {discoveredLabel && <p className="substance-details__discovered">Odkrito {discoveredLabel}</p>}
+        <div className="substance-details__rows">
+          <Row label="Molska masa" value={mass} />
+        </div>
         <div className="substance-details__featured">
           <FeaturedContent featured={featured} stacked />
         </div>
@@ -78,6 +83,7 @@ function SubstanceDetails({ substance, discoveredAt }) {
       <div className="substance-details__rows">
         <Row label="Vrsta vezi" value={describeBond(substance)} />
         <Row label="Lastnosti" value={describeProperty(substance)} />
+        <Row label="Molska masa" value={mass} />
         <Row label="Nastane iz" value={madeFrom} />
         <Row label="Vrsta reakcije" value={recipe && RECIPE_TYPE_LABEL[recipe.type]} />
         <Row label="Kje najdemo" value={substance.foundIn} />
