@@ -1,5 +1,7 @@
 import { useEffect } from 'react'
 import { describeBond } from '../logic/describeSubstance.js'
+import { describeElectronegativity } from '../logic/electronegativity.js'
+import { atoms } from '../logic/gameData.js'
 import './Infobox.css'
 
 const VARIANT_LABEL = {
@@ -65,6 +67,7 @@ function Infobox({ substance, variant = 'discovery', onClose }) {
 
         <div className="infobox-rows">
           <InfoRow label="Vrsta vezi" value={describeBond(substance)} />
+          <InfoRow label="Elektronegativnost" value={describeElectronegativity(substance.id, atoms)} />
           <InfoRow label="Kje najdemo" value={substance.foundIn} />
           <InfoRow label="Uporaba" value={substance.uses} />
         </div>
