@@ -64,3 +64,22 @@ export function scoreAnswer(score, correct) {
   const bonus = streak >= 3 ? POINTS_PER_ANSWER / 2 : 0
   return { points: score.points + POINTS_PER_ANSWER + bonus, streak }
 }
+
+export const BEST_SCORE_KEY = 'atomics:quiz-best'
+
+export function loadBestScore(storage) {
+  try {
+    const value = Number(storage?.getItem(BEST_SCORE_KEY))
+    return Number.isFinite(value) ? value : 0
+  } catch {
+    return 0
+  }
+}
+
+export function saveBestScore(storage, points) {
+  try {
+    storage?.setItem(BEST_SCORE_KEY, String(points))
+  } catch {
+    return
+  }
+}

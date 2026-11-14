@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { createQuestion, scoreAnswer } from './quiz.js'
+import { createQuestion, loadBestScore, saveBestScore, scoreAnswer } from './quiz.js'
 
 const atoms = [
   { symbol: 'H', mass: 1.008 },
@@ -65,4 +65,13 @@ test('scoreAnswer: točke, niz in bonus od 3. zaporednega odgovora', () => {
   assert.deepEqual(score, { points: 35, streak: 3 })
   score = scoreAnswer(score, false)
   assert.deepEqual(score, { points: 35, streak: 0 })
+})
+
+test('loadBestScore / saveBestScore', () => {
+  const data = new Map()
+  const storage = { getItem: (k) => data.get(k) ?? null, setItem: (k, v) => data.set(k, v) }
+  assert.equal(loadBestScore(storage), 0)
+  saveBestScore(storage, 85)
+  assert.equal(loadBestScore(storage), 85)
+  assert.equal(loadBestScore(undefined), 0)
 })
