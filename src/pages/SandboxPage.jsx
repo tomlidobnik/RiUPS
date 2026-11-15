@@ -9,6 +9,7 @@ import AtomBar from '../components/AtomBar.jsx'
 import TrashButton, { TRASH_ID } from '../components/TrashButton.jsx'
 import JournalButton from '../components/JournalButton.jsx'
 import Journal from '../components/Journal.jsx'
+import QuizButton from '../components/QuizButton.jsx'
 import ProgressBar from '../components/ProgressBar.jsx'
 import Sandbox, { SANDBOX_ID } from '../components/Sandbox.jsx'
 import { useGame } from '../context/useGame.js'
@@ -193,6 +194,7 @@ function SandboxPage() {
                     />
                     <TrashButton isDragging={dragged !== null} />
                     <ProgressBar />
+                    <QuizButton />
                     <JournalButton
                         onClick={openJournal}
                         hasUnseen={hasUnseenDiscovery}
