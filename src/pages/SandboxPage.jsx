@@ -15,6 +15,7 @@ import Sandbox, { SANDBOX_ID } from '../components/Sandbox.jsx'
 import { useGame } from '../context/useGame.js'
 import { dropPosition } from '../logic/dropPosition.js'
 import { getProgress } from '../logic/progress.js'
+import { unlockedAchievements } from '../logic/achievements.js'
 import { STAGES } from '../data/stages.js'
 import { atoms, getFeatured } from '../logic/gameData.js'
 import './SandboxPage.css'
@@ -95,6 +96,8 @@ function SandboxPage() {
     const [newIds, setNewIds] = useState([])
     const [journalShake, setJournalShake] = useState(0)
     const [seenResult, setSeenResult] = useState(null)
+
+    const achievements = unlockedAchievements(discoveries, isFragment)
 
     // Ob vsakem novem izidu preverimo, ali je odkritje nove snovi (brez fragmentov – ti niso
     // v dnevniku). Če je, vklopi piko, zatrese gumb in doda oznako "novo".
@@ -242,6 +245,7 @@ function SandboxPage() {
                     substances={discoveredSubstances}
                     discoveries={discoveries}
                     newIds={newIds}
+                    achievements={achievements}
                     onClose={() => setJournalOpen(false)}
                     onSeen={markSeen}
                     onReset={handleReset}
