@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { DndContext, DragOverlay, pointerWithin } from '@dnd-kit/core'
 import { snapCenterToCursor } from '@dnd-kit/modifiers'
 import Molecule from '../components/Molecule.jsx'
@@ -10,12 +10,13 @@ import TrashButton, { TRASH_ID } from '../components/TrashButton.jsx'
 import JournalButton from '../components/JournalButton.jsx'
 import Journal from '../components/Journal.jsx'
 import QuizButton from '../components/QuizButton.jsx'
+import AchievementToast from '../components/AchievementToast.jsx'
 import ProgressBar from '../components/ProgressBar.jsx'
 import Sandbox, { SANDBOX_ID } from '../components/Sandbox.jsx'
 import { useGame } from '../context/useGame.js'
 import { dropPosition } from '../logic/dropPosition.js'
 import { getProgress } from '../logic/progress.js'
-import { unlockedAchievements } from '../logic/achievements.js'
+import { ACHIEVEMENTS, unlockedAchievements } from '../logic/achievements.js'
 import { STAGES } from '../data/stages.js'
 import { atoms, getFeatured } from '../logic/gameData.js'
 import './SandboxPage.css'
@@ -98,6 +99,15 @@ function SandboxPage() {
     const [seenResult, setSeenResult] = useState(null)
 
     const achievements = unlockedAchievements(discoveries, isFragment)
+    const [knownAchievements, setKnownAchievements] = useState(achievements)
+    const [toastQueue, setToastQueue] = useState([])
+    const freshAchievements = achievements.filter((id) => !knownAchievements.includes(id))
+    if (freshAchievements.length > 0) {
+        setKnownAchievements(achievements)
+        setToastQueue((queue) => [...queue, ...freshAchievements])
+    }
+    const toast = ACHIEVEMENTS.find((a) => a.id === toastQueue[0])
+    const nextToast = useCallback(() => setToastQueue((queue) => queue.slice(1)), [])
 
     // Ob vsakem novem izidu preverimo, ali je odkritje nove snovi (brez fragmentov – ti niso
     // v dnevniku). Če je, vklopi piko, zatrese gumb in doda oznako "novo".
@@ -123,6 +133,8 @@ function SandboxPage() {
     // Začni znova: izbriše shranjen napredek in počisti oznake dnevnika.
     const handleReset = () => {
         reset()
+        setKnownAchievements([])
+        setToastQueue([])
         setNewIds([])
         setHasUnseenDiscovery(false)
         setJournalOpen(false)
@@ -239,6 +251,8 @@ function SandboxPage() {
                     onClose={dismissResult}
                 />
             )}
+
+            {toast && <AchievementToast key={toast.id} achievement={toast} onDone={nextToast} />}
 
             {journalOpen && (
                 <Journal
