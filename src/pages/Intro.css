@@ -57,8 +57,23 @@
   background-color: var(--color-text-muted);
 }
 
-.intro-button {
+.intro-lead {
+  margin-top: 24px;
+  max-width: 520px;
+  font-size: 1.05rem;
+  line-height: 1.5;
+  color: var(--color-text-muted);
+}
+
+.intro-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
   margin-top: 36px;
+}
+
+.intro-button {
   display: inline-flex;
   align-items: center;
   gap: 10px;
@@ -78,6 +93,17 @@
 
 .intro-button:hover {
   background-color: var(--color-primary-hover);
+}
+
+.intro-button--secondary {
+  min-width: 140px;
+  background-color: var(--color-surface);
+  color: var(--color-primary);
+  border: 2px solid var(--color-primary);
+}
+
+.intro-button--secondary:hover {
+  background-color: var(--color-bg);
 }
 
 .intro-button:focus-visible {

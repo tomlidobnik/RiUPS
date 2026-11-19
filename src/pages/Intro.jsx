@@ -56,20 +56,32 @@ function Intro() {
       </div>
 
       <main className="intro-content">
-        <p className="intro-overline">Učna igra za 8. razred</p>
-        <h1 className="intro-title">Kemija – uvod v molekule in elemente</h1>
+        <p className="intro-overline">Učna igra za srednješolce</p>
+        <h1 className="intro-title">Kemijske vezi – od atoma do spojine</h1>
         <p className="intro-group">
           <span className="intro-group-line" aria-hidden="true" />
           Atomics
           <span className="intro-group-line" aria-hidden="true" />
         </p>
-        <button
-          type="button"
-          className="intro-button"
-          onClick={() => navigate('/sandbox')}
-        >
-          Začetek <span aria-hidden="true">→</span>
-        </button>
+        <p className="intro-lead">
+          Sestavljaj molekule, razišči elektronegativnost in molske mase ter preveri znanje v kvizu.
+        </p>
+        <div className="intro-actions">
+          <button
+            type="button"
+            className="intro-button"
+            onClick={() => navigate('/sandbox')}
+          >
+            Začetek <span aria-hidden="true">→</span>
+          </button>
+          <button
+            type="button"
+            className="intro-button intro-button--secondary"
+            onClick={() => navigate('/kviz')}
+          >
+            Kviz
+          </button>
+        </div>
       </main>
     </div>
   )
