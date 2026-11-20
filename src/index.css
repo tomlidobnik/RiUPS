@@ -38,6 +38,11 @@
   --atom-Mg: #3d9a8b;
   --atom-Ca: #c4703a;
   --atom-S: #c99a06;
+  --atom-Li: #b04a6f;
+  --atom-K: #6e56cf;
+  --atom-F: #7cb342;
+  --atom-Br: #a0522d;
+  --atom-I: #5b3a8c;
 
   font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
   color: var(--text);

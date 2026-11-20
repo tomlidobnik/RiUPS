@@ -4,7 +4,7 @@ import atomTypes from '../data/atoms.json'
 import './AtomBar.css'
 
 // Vrstni red atomov v otoku – po stopnjah odklepanja (zadnji je S, ki se odklene na stopnji 4).
-const ATOM_ORDER = ['H', 'O', 'N', 'Cl', 'C', 'Na', 'Mg', 'Ca', 'S']
+const ATOM_ORDER = ['H', 'O', 'N', 'Cl', 'C', 'Na', 'Mg', 'Ca', 'S', 'Li', 'K', 'F', 'Br', 'I']
 const orderedAtoms = [
   ...ATOM_ORDER.map((symbol) => atomTypes.find((atom) => atom.symbol === symbol)).filter(Boolean),
   ...atomTypes.filter((atom) => !ATOM_ORDER.includes(atom.symbol)),

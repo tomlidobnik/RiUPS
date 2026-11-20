@@ -7,5 +7,10 @@
   { "symbol": "Na", "name": "natrij", "group": "kovina", "unlocked": false, "unlockLevel": 3, "radius": 186, "ionRadius": 102, "mass": 22.99, "electronegativity": 0.93 },
   { "symbol": "Mg", "name": "magnezij", "group": "kovina", "unlocked": false, "unlockLevel": 3, "radius": 160, "ionRadius": 72, "mass": 24.31, "electronegativity": 1.31 },
   { "symbol": "Ca", "name": "kalcij", "group": "kovina", "unlocked": false, "unlockLevel": 3, "radius": 197, "ionRadius": 100, "mass": 40.08, "electronegativity": 1.00 },
-  { "symbol": "S", "name": "žveplo", "group": "nekovina", "unlocked": false, "unlockLevel": 4, "radius": 105, "mass": 32.06, "electronegativity": 2.58 }
+  { "symbol": "S", "name": "žveplo", "group": "nekovina", "unlocked": false, "unlockLevel": 4, "radius": 105, "mass": 32.06, "electronegativity": 2.58 },
+  { "symbol": "Li", "name": "litij", "group": "kovina", "unlocked": false, "unlockLevel": 5, "radius": 152, "ionRadius": 76, "mass": 6.94, "electronegativity": 0.98 },
+  { "symbol": "K", "name": "kalij", "group": "kovina", "unlocked": false, "unlockLevel": 5, "radius": 227, "ionRadius": 138, "mass": 39.10, "electronegativity": 0.82 },
+  { "symbol": "F", "name": "fluor", "group": "halogen", "unlocked": false, "unlockLevel": 5, "radius": 57, "ionRadius": 133, "mass": 19.00, "electronegativity": 3.98 },
+  { "symbol": "Br", "name": "brom", "group": "halogen", "unlocked": false, "unlockLevel": 5, "radius": 120, "ionRadius": 196, "mass": 79.90, "electronegativity": 2.96 },
+  { "symbol": "I", "name": "jod", "group": "halogen", "unlocked": false, "unlockLevel": 5, "radius": 139, "ionRadius": 220, "mass": 126.90, "electronegativity": 2.66 }
 ]
