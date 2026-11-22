@@ -105,4 +105,46 @@ export const HINTS = {
     'Z njegovo raztopino (apnico) dokazujemo ogljikov dioksid.',
     'Žgano apno (kalcijev oksid) pogasi z vodo.',
   ],
+
+  // --- Stopnja 5: halogeni in halogenidi ---
+  F2: [
+    'Najbolj reaktivna nekovina; njene spojine so v zobnih pastah.',
+    'Bledo rumen plin z največjo elektronegativnostjo.',
+    'Združi dva enaka atoma najmanjšega halogena.',
+  ],
+  Br2: [
+    'Edina nekovina, ki je pri sobni temperaturi tekoča.',
+    'Rdeče-rjava tekočina z neprijetnim vonjem.',
+    'Združi dva enaka atoma halogena iz 4. periode.',
+  ],
+  I2: [
+    'Z njegovo tinkturo so nekoč razkuževali rane.',
+    'Vijolični kristali, ki se pri segrevanju spremenijo v pare.',
+    'Združi dva enaka atoma največjega halogena v igri.',
+  ],
+  HF: [
+    'Njegova raztopina je tako jedka, da raztaplja steklo.',
+    'Zelo polarna molekula z vodikovimi vezmi.',
+    'Poveži vodik z najbolj elektronegativnim elementom.',
+  ],
+  HBr: [
+    'V vodi da kislino, ki je močnejša od klorovodikove.',
+    'Brezbarven plin z ostrim vonjem.',
+    'Poveži vodik s tekočim halogenom.',
+  ],
+  KCl: [
+    'Sol v gnojilih in nadomestek kuhinjske soli.',
+    'Bela ionska sol, podobna natrijevemu kloridu.',
+    'Poveži kovino, ki gori vijolično, s klorom.',
+  ],
+  KI: [
+    'Dodajajo ga kuhinjski soli za zdravo ščitnico.',
+    'Bela ionska sol z velikim anionom.',
+    'Poveži kalij z vijoličnim halogenom.',
+  ],
+  LiF: [
+    'Iz njegovih kristalov delajo leče za UV-svetlobo.',
+    'Ionska spojina iz dveh zelo majhnih ionov.',
+    'Poveži najlažjo kovino z najmanjšim halogenom.',
+  ],
 }

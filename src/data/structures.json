@@ -210,5 +210,46 @@
       { "from": 1, "to": 3, "order": 1 },
       { "from": 2, "to": 4, "order": 1 }
     ]
+  },
+  "F2": {
+    "atoms": [{ "symbol": "F", "x": -30, "y": 0 }, { "symbol": "F", "x": 30, "y": 0 }],
+    "bonds": [{ "from": 0, "to": 1, "order": 1 }]
+  },
+  "Br2": {
+    "atoms": [{ "symbol": "Br", "x": -40, "y": 0 }, { "symbol": "Br", "x": 40, "y": 0 }],
+    "bonds": [{ "from": 0, "to": 1, "order": 1 }]
+  },
+  "I2": {
+    "atoms": [{ "symbol": "I", "x": -42, "y": 0 }, { "symbol": "I", "x": 42, "y": 0 }],
+    "bonds": [{ "from": 0, "to": 1, "order": 1 }]
+  },
+  "HF": {
+    "atoms": [{ "symbol": "H", "x": -40, "y": 0 }, { "symbol": "F", "x": 40, "y": 0 }],
+    "bonds": [{ "from": 0, "to": 1, "order": 1 }]
+  },
+  "HBr": {
+    "atoms": [{ "symbol": "H", "x": -40, "y": 0 }, { "symbol": "Br", "x": 40, "y": 0 }],
+    "bonds": [{ "from": 0, "to": 1, "order": 1 }]
+  },
+  "KCl": {
+    "atoms": [
+      { "symbol": "K", "charge": "+", "x": -40, "y": 0 },
+      { "symbol": "Cl", "charge": "-", "x": 40, "y": 0 }
+    ],
+    "bonds": []
+  },
+  "KI": {
+    "atoms": [
+      { "symbol": "K", "charge": "+", "x": -44, "y": 0 },
+      { "symbol": "I", "charge": "-", "x": 44, "y": 0 }
+    ],
+    "bonds": []
+  },
+  "LiF": {
+    "atoms": [
+      { "symbol": "Li", "charge": "+", "x": -34, "y": 0 },
+      { "symbol": "F", "charge": "-", "x": 34, "y": 0 }
+    ],
+    "bonds": []
   }
 }

@@ -3,18 +3,18 @@ import assert from 'node:assert/strict'
 import { getProgress, TOTAL_COUNTED } from './progress.js'
 import { STAGES } from '../data/stages.js'
 
-const [stage1, stage2, stage3, stage4] = STAGES.map((s) => s.substances)
+const [stage1, stage2, stage3, stage4, stage5] = STAGES.map((s) => s.substances)
 const approx = (a, b) => assert.ok(Math.abs(a - b) < 0.001, `${a} ≈ ${b}`)
 
-test('skupno število štetih snovi je 19', () => {
-  assert.equal(TOTAL_COUNTED, 19)
+test('skupno število štetih snovi je 27', () => {
+  assert.equal(TOTAL_COUNTED, 27)
 })
 
-test('procent = odkrite / 19 * 100 pri 0, 1, 7 in 19 odkritih', () => {
+test('procent = odkrite / 27 * 100 pri 0, 1, 7 in 27 odkritih', () => {
   const all = STAGES.flatMap((s) => s.substances)
   approx(getProgress([]).percent, 0)
-  approx(getProgress(all.slice(0, 1)).percent, (1 / 19) * 100)
-  approx(getProgress(all.slice(0, 7)).percent, (7 / 19) * 100)
+  approx(getProgress(all.slice(0, 1)).percent, (1 / 27) * 100)
+  approx(getProgress(all.slice(0, 7)).percent, (7 / 27) * 100)
   approx(getProgress(all).percent, 100)
 })
 
@@ -23,7 +23,7 @@ test('brez odkritij: stopnja 1, 0 %, vsi števci 0', () => {
   assert.equal(stage, 1)
   approx(percent, 0)
   assert.equal(discoveredCount, 0)
-  assert.deepEqual(stages.map((s) => s.discoveredCount), [0, 0, 0, 0])
+  assert.deepEqual(stages.map((s) => s.discoveredCount), [0, 0, 0, 0, 0])
 })
 
 test('stopnja 1: 3/4 še NI prehod, 4/4 JE', () => {
@@ -58,15 +58,20 @@ test('snov iz višje stopnje, odkrita prej, se šteje k svoji stopnji', () => {
   assert.deepEqual(stages[2].discovered, ['NaCl'])
 })
 
-test('stopnja 4 je zadnja: ostaja 4, dokler ni vse odkrito', () => {
-  const partial = [...stage1, ...stage2, ...stage3, ...stage4.slice(0, 3)]
-  assert.equal(getProgress(partial).stage, 4)
+test('stopnja 4: 5/5 preklopi na stopnjo 5', () => {
+  const ids = [...stage1, ...stage2, ...stage3, ...stage4]
+  assert.equal(getProgress(ids).stage, 5)
 })
 
-test('vse odkrito: stopnja 4, 100 %, vsaka stopnja polna', () => {
+test('stopnja 5 je zadnja: ostaja 5, dokler ni vse odkrito', () => {
+  const partial = [...stage1, ...stage2, ...stage3, ...stage4, ...stage5.slice(0, 3)]
+  assert.equal(getProgress(partial).stage, 5)
+})
+
+test('vse odkrito: stopnja 5, 100 %, vsaka stopnja polna', () => {
   const all = STAGES.flatMap((s) => s.substances)
   const { stage, percent, stages } = getProgress(all)
-  assert.equal(stage, 4)
+  assert.equal(stage, 5)
   approx(percent, 100)
   for (const s of stages) {
     assert.equal(s.discoveredCount, s.total)
@@ -80,5 +85,6 @@ test('stopnje nosijo podatke o odklepanju atomov', () => {
     ['C'],
     ['Na', 'Mg', 'Ca'],
     ['S'],
+    ['Li', 'K', 'F', 'Br', 'I'],
   ])
 })

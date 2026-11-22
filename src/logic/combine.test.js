@@ -76,8 +76,8 @@ test('vsak recept ohranja atome (zakon o ohranitvi mase)', () => {
   }
 })
 
-test('v igri je 46 receptov z veljavnim tipom', () => {
-  assert.equal(molecules.recipes.length, 46)
+test('v igri je 60 receptov z veljavnim tipom', () => {
+  assert.equal(molecules.recipes.length, 60)
   for (const r of molecules.recipes) assert.ok(['elementary', 'net'].includes(r.type), r.reactants.join('+'))
 })
 
@@ -138,6 +138,12 @@ test('neobstoječa ali odstranjena kombinacija vrne null', () => {
   assert.equal(combine(null, 'H'), null)
 })
 
+test('halogenidi: K + Cl₂ in H₂ + F₂', () => {
+  assert.deepEqual(ids(combine('K', 'Cl2')), ['KCl', 'Cl'])
+  assert.deepEqual(ids(combine('H2', 'F2')), ['HF', 'HF'])
+  assert.match(explainRejection('K', 'Li'), /kovinsko mrežo/)
+})
+
 test('nevtralizacija NaOH + HCl da dve snovi', () => {
   const result = combine('NaOH', 'HCl')
   assert.deepEqual(ids(result), ['NaCl', 'H2O'])
@@ -157,11 +163,11 @@ test('zavrnjene kombinacije niso hkrati recepti', () => {
   for (const { reactants } of molecules.rejections) assert.equal(combine(...reactants), null)
 })
 
-test('19 snovi šteje v napredek, po stopnjah 4 / 6 / 4 / 5', () => {
+test('27 snovi šteje v napredek, po stopnjah 4 / 6 / 4 / 5 / 8', () => {
   const counted = allSubstances.filter((s) => countsInProgress(s.id))
-  assert.equal(counted.length, 19)
-  const perLevel = [1, 2, 3, 4].map((l) => counted.filter((s) => s.level === l).length)
-  assert.deepEqual(perLevel, [4, 6, 4, 5])
+  assert.equal(counted.length, 27)
+  const perLevel = [1, 2, 3, 4, 5].map((l) => counted.filter((s) => s.level === l).length)
+  assert.deepEqual(perLevel, [4, 6, 4, 5, 8])
   assert.equal(countsInProgress('SO3'), false)
   assert.equal(countsInProgress('OH'), false)
 })
@@ -190,7 +196,7 @@ test('vsako snov in fragment je mogoče odkriti iz atomov', () => {
 })
 
 test('vsako snov stopnje N je mogoče odkriti z atomi, odklenjenimi do stopnje N', () => {
-  for (const level of [1, 2, 3, 4]) {
+  for (const level of [1, 2, 3, 4, 5]) {
     const reachable = reachableFrom(atoms.filter((a) => a.unlockLevel <= level).map((a) => a.symbol))
     for (const s of allSubstances.filter((s) => s.level === level)) {
       assert.ok(reachable.has(s.id), `${s.id} ni dosegljiv na stopnji ${level}`)
