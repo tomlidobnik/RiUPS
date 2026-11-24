@@ -1,0 +1,19 @@
+.structural-formula {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+  overflow: visible;
+}
+
+.structural-formula text {
+  font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
+  font-size: 20px;
+  font-weight: 600;
+  fill: var(--color-text);
+}
+
+.structural-formula line {
+  stroke: var(--color-text);
+  stroke-width: 1.6;
+}
