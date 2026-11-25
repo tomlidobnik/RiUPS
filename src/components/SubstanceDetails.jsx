@@ -3,6 +3,7 @@ import { formatEquation } from '../logic/combine.js'
 import { atoms, getFeatured, getSubstance, recipes } from '../logic/gameData.js'
 import { describeElectronegativity } from '../logic/electronegativity.js'
 import { formatMolarMass, molarMass } from '../logic/molarMass.js'
+import { SYSTEMATIC_NAMES } from '../data/naming.js'
 import FeaturedContent from './FeaturedContent.jsx'
 import MoleculePreview from './MoleculePreview.jsx'
 import './SubstanceDetails.css'
@@ -43,6 +44,7 @@ function SubstanceDetails({ substance, discoveredAt }) {
     : null
   const madeFrom = recipe ? recipe.reactants.map((id) => getSubstance(id)?.formula ?? id).join(' + ') : null
 
+  const systematicName = SYSTEMATIC_NAMES[substance.id] !== substance.name ? SYSTEMATIC_NAMES[substance.id] : null
   const mass = formatMolarMass(molarMass(substance.id, atoms))
   const electronegativity = describeElectronegativity(substance.id, atoms)
   const featured = getFeatured(substance.id)
@@ -67,6 +69,7 @@ function SubstanceDetails({ substance, discoveredAt }) {
         {equation && <p className="substance-details__equation">{equation}</p>}
         {discoveredLabel && <p className="substance-details__discovered">Odkrito {discoveredLabel}</p>}
         <div className="substance-details__rows">
+          <Row label="Sistematično ime" value={systematicName} />
           <Row label="Molska masa" value={mass} />
           <Row label="Elektronegativnost" value={electronegativity} />
         </div>
@@ -86,6 +89,7 @@ function SubstanceDetails({ substance, discoveredAt }) {
       <div className="substance-details__rows">
         <Row label="Vrsta vezi" value={describeBond(substance)} />
         <Row label="Lastnosti" value={describeProperty(substance)} />
+        <Row label="Sistematično ime" value={systematicName} />
         <Row label="Molska masa" value={mass} />
         <Row label="Elektronegativnost" value={electronegativity} />
         <Row label="Nastane iz" value={madeFrom} />
