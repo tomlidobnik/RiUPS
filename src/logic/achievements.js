@@ -16,6 +16,7 @@ export const ACHIEVEMENTS = [
   { id: 'covalent', name: 'Mojster kovalentne vezi', description: 'Odkrij vse preproste spojine.', check: stageDone(1) },
   { id: 'ionic', name: 'Ionski kristal', description: 'Odkrij vse ionske spojine.', check: stageDone(2) },
   { id: 'acids', name: 'Kislo-bazični laborant', description: 'Odkrij vse kisline in baze.', check: stageDone(3) },
+  { id: 'halides', name: 'Lovec na halogene', description: 'Odkrij vse halogene in halogenide.', check: stageDone(4) },
   { id: 'fragments', name: 'Korak za korakom', description: 'Odkrij 3 nestabilne fragmente.', check: (found, _discoveries, isFragment) => [...found].filter(isFragment).length >= 3 },
   { id: 'quick', name: 'Hitri kemik', description: 'Odkrij 5 snovi v 5 minutah.', check: (_found, discoveries) => quickChemist(discoveries) },
   { id: 'secret', name: 'Skrita snov', description: 'Odkrij snov, ki ni na seznamu stopenj.', check: (found) => found.has('SO3') },

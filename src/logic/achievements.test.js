@@ -18,6 +18,11 @@ test('unlockedAchievements: dokončana stopnja', () => {
   assert.deepEqual(ids, ['first', 'elements'])
 })
 
+test('unlockedAchievements: halogeni in halogenidi', () => {
+  const ids = unlockedAchievements(at(STAGES[4].substances, 0, 10 * 60 * 1000))
+  assert.deepEqual(ids, ['first', 'halides'])
+})
+
 test('unlockedAchievements: hitri kemik samo v 5 minutah', () => {
   const five = ['H2', 'O2', 'N2', 'Cl2', 'H2O']
   assert.ok(unlockedAchievements(at(five, 0, 60 * 1000)).includes('quick'))
