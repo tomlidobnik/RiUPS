@@ -55,7 +55,7 @@ test('dodajanje na platno, premikanje in odstranjevanje', () => {
   s = reducer(s, { type: ActionTypes.MOVE_ON_CANVAS, id: 'id1', x: 99, y: 98 })
   assert.deepEqual(s.canvas.at(-1), { id: 'id1', substanceId: 'H', x: 99, y: 98 })
 
-  s = reducer(s, { type: ActionTypes.REMOVE_FROM_CANVAS, id: 'id2' })
+  s = reducer(s, { type: ActionTypes.REMOVE_FROM_CANVAS, ids: ['id2'] })
   assert.deepEqual(s.canvas.map((i) => i.id), ['id1'])
 })
 
@@ -199,4 +199,37 @@ test('odklepanje atoma in ponastavitev', () => {
   assert.ok(s.inventory.includes('Mg'))
   assert.equal(reducer(s, { type: ActionTypes.UNLOCK_ATOM, symbol: 'Mg' }), s)
   assert.deepEqual(reducer(s, { type: ActionTypes.RESET }), createInitialState(atoms))
+})
+
+test('več elementov hkrati: premik, brisanje in razveljavitev', () => {
+  const { reducer, state } = setup()
+  let s = run(reducer, state, [add('H', 0, 0), add('O', 10, 10), add('N', 20, 20)])
+  s = reducer(s, { type: ActionTypes.MOVE_MANY, ids: ['id1', 'id3'], dx: 5, dy: -5 })
+  assert.deepEqual(s.canvas.map((i) => [i.id, i.x, i.y]), [['id2', 10, 10], ['id1', 5, -5], ['id3', 25, 15]])
+  s = reducer(s, { type: ActionTypes.REMOVE_FROM_CANVAS, ids: ['id1', 'id3'] })
+  assert.deepEqual(s.canvas.map((i) => i.id), ['id2'])
+  assert.deepEqual(s.removed.map((i) => i.id), ['id1', 'id3'])
+  s = reducer(s, { type: ActionTypes.UNDO_REMOVE })
+  assert.deepEqual(s.canvas.map((i) => i.id), ['id2', 'id1', 'id3'])
+  assert.deepEqual(s.removed, [])
+})
+
+test('počisti platno shrani elemente za razveljavitev', () => {
+  const { reducer, state } = setup()
+  let s = run(reducer, state, [add('H'), add('O')])
+  s = reducer(s, { type: ActionTypes.CLEAR_CANVAS })
+  assert.deepEqual(s.canvas, [])
+  s = reducer(s, { type: ActionTypes.UNDO_REMOVE })
+  assert.deepEqual(s.canvas.map((i) => i.id), ['id1', 'id2'])
+})
+
+test('podvajanje izbranih elementov, tudi fragmentov', () => {
+  const { reducer, state } = setup()
+  let s = run(reducer, state, [add('H', 0, 0), add('O', 50, 0), bond('id1', 'id2', 1)])
+  const oh = s.canvas.find((i) => i.substanceId === 'OH')
+  s = reducer(s, { type: ActionTypes.DUPLICATE, ids: [oh.id], offset: 30 })
+  const copies = s.canvas.filter((i) => i.substanceId === 'OH')
+  assert.equal(copies.length, 2)
+  assert.deepEqual([copies[1].x - copies[0].x, copies[1].y - copies[0].y], [30, 30])
+  assert.notEqual(copies[0].id, copies[1].id)
 })

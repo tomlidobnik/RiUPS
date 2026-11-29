@@ -15,6 +15,9 @@
 export const ActionTypes = {
   ADD_TO_CANVAS: 'ADD_TO_CANVAS',
   MOVE_ON_CANVAS: 'MOVE_ON_CANVAS',
+  MOVE_MANY: 'MOVE_MANY',
+  DUPLICATE: 'DUPLICATE',
+  UNDO_REMOVE: 'UNDO_REMOVE',
   REMOVE_FROM_CANVAS: 'REMOVE_FROM_CANVAS',
   CLEAR_CANVAS: 'CLEAR_CANVAS',
   COMBINE: 'COMBINE',
@@ -37,6 +40,7 @@ export function createInitialState(atoms) {
     discoveries: [],
     lastResult: null,
     allUnlocked: false,
+    removed: [],
   }
 }
 
@@ -81,11 +85,39 @@ export function createGameReducer({
         return { ...state, canvas: [...others, { ...moved, x: action.x, y: action.y }] }
       }
 
-      case ActionTypes.REMOVE_FROM_CANVAS:
-        return { ...state, canvas: state.canvas.filter((item) => item.id !== action.id) }
+      case ActionTypes.MOVE_MANY: {
+        const ids = new Set(action.ids)
+        const moved = state.canvas
+          .filter((item) => ids.has(item.id))
+          .map((item) => ({ ...item, x: item.x + action.dx, y: item.y + action.dy }))
+        if (moved.length === 0) return state
+        return { ...state, canvas: [...state.canvas.filter((item) => !ids.has(item.id)), ...moved] }
+      }
+
+      case ActionTypes.REMOVE_FROM_CANVAS: {
+        const ids = new Set(action.ids)
+        const removed = state.canvas.filter((item) => ids.has(item.id))
+        if (removed.length === 0) return state
+        return { ...state, canvas: state.canvas.filter((item) => !ids.has(item.id)), removed }
+      }
 
       case ActionTypes.CLEAR_CANVAS:
-        return { ...state, canvas: [] }
+        if (state.canvas.length === 0) return state
+        return { ...state, canvas: [], removed: state.canvas }
+
+      case ActionTypes.UNDO_REMOVE: {
+        const present = new Set(state.canvas.map((item) => item.id))
+        const restored = (state.removed ?? []).filter((item) => !present.has(item.id))
+        return { ...state, canvas: [...state.canvas, ...restored], removed: [] }
+      }
+
+      case ActionTypes.DUPLICATE: {
+        const ids = new Set(action.ids)
+        const copies = state.canvas
+          .filter((item) => ids.has(item.id))
+          .map((item) => ({ ...item, id: createId(), x: item.x + action.offset, y: item.y + action.offset }))
+        return { ...state, canvas: [...state.canvas, ...copies] }
+      }
 
       // Element sourceId je spuščen na element targetId.
       case ActionTypes.COMBINE: {
