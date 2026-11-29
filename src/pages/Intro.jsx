@@ -64,7 +64,8 @@ function Intro() {
           <span className="intro-group-line" aria-hidden="true" />
         </p>
         <p className="intro-lead">
-          Sestavljaj molekule, razišči elektronegativnost in molske mase ter preveri znanje v kvizu.
+          Sestavljaj molekule, razišči elektronegativnost in molske mase ter v kvizu poimenuj
+          anorganske in organske spojine.
         </p>
         <div className="intro-actions">
           <button
