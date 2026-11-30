@@ -19,6 +19,28 @@
 
 .sandbox-hint {
   color: var(--text-muted);
+  pointer-events: none;
+}
+
+.sandbox-marquee {
+  position: absolute;
+  z-index: 4;
+  border: 1.5px dashed var(--color-primary);
+  background-color: rgb(31 95 191 / 0.08);
+  border-radius: 4px;
+  pointer-events: none;
+}
+
+.placed-item__selection {
+  position: absolute;
+  left: calc(var(--ring-size) / -2);
+  top: calc(var(--ring-size) / -2);
+  width: var(--ring-size);
+  height: var(--ring-size);
+  border: 2px dashed var(--color-primary);
+  border-radius: 50%;
+  background-color: rgb(31 95 191 / 0.06);
+  pointer-events: none;
 }
 
 .placed-item {

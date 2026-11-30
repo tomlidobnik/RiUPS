@@ -1,8 +1,9 @@
 import { useRef } from 'react'
 import { useDraggable, useDroppable } from '@dnd-kit/core'
 import { electronTransfers } from '../logic/electronTransfers.js'
-import { getStructure } from '../logic/structures.js'
+import { getStructure, moleculeExtent } from '../logic/structures.js'
 import { useBondDrag } from '../logic/useBondDrag.js'
+import { useMarquee } from '../logic/useMarquee.js'
 import Atom from './Atom.jsx'
 import Molecule from './Molecule.jsx'
 import './Sandbox.css'
@@ -51,8 +52,11 @@ function PlacedItem({
   lifted,
   nudge,
   appear,
+  selected,
+  groupOffset,
   onBondStart,
   onRejectEnd,
+  onDoubleClick,
 }) {
   const { setNodeRef, listeners, attributes, isDragging } = useDraggable({
     id,
@@ -104,17 +108,34 @@ function PlacedItem({
   return (
     <div
       ref={setNodeRef}
-      className={['placed-item', isDragging && 'placed-item--dragging', lifted && 'placed-item--lifted']
+      className={[
+        'placed-item',
+        isDragging && 'placed-item--dragging',
+        lifted && 'placed-item--lifted',
+        selected && 'placed-item--selected',
+      ]
         .filter(Boolean)
         .join(' ')}
-      style={{ left: x, top: y }}
+      style={{
+        left: x,
+        top: y,
+        transform: selected && groupOffset ? `translate(${groupOffset.dx}px, ${groupOffset.dy}px)` : undefined,
+      }}
       data-item-id={id}
       {...attributes}
     >
+      {selected && (
+        <span
+          className="placed-item__selection"
+          style={{ '--ring-size': `${moleculeExtent(substanceId) * 2 + 14}px` }}
+          aria-hidden="true"
+        />
+      )}
       <div
         className={bodyClass.filter(Boolean).join(' ')}
         style={bodyStyle(nudge, appear)}
         onAnimationEnd={handleAnimationEnd}
+        onDoubleClick={() => onDoubleClick(id)}
         {...listeners}
       >
         <Molecule substanceId={substanceId} renderAtom={renderAtom} />
@@ -144,13 +165,27 @@ function BondPreview({ from, to }) {
   )
 }
 
-function Sandbox({ items, rejection, fusion, liftedId, onBond, onRejectEnd }) {
+function Sandbox({
+  items,
+  rejection,
+  fusion,
+  liftedId,
+  selectedIds = [],
+  groupOffset,
+  onBond,
+  onRejectEnd,
+  onMarqueeSelect = () => {},
+  onEmptyClick = () => {},
+  onItemDoubleClick = () => {},
+}) {
   const canvasRef = useRef(null)
   const { setNodeRef, isOver } = useDroppable({ id: SANDBOX_ID })
   const { bond, startBond } = useBondDrag(canvasRef, (sourceId, targetId) => {
     const { width, height } = canvasRef.current.getBoundingClientRect()
     onBond(sourceId, targetId, { width, height })
   })
+
+  const { marquee, startMarquee } = useMarquee(canvasRef, { onSelect: onMarqueeSelect, onEmptyClick })
 
   const setRefs = (node) => {
     setNodeRef(node)
@@ -170,7 +205,12 @@ function Sandbox({ items, rejection, fusion, liftedId, onBond, onRejectEnd }) {
     .join(' ')
 
   return (
-    <section ref={setRefs} className={className} aria-label="Platno za sestavljanje atomov">
+    <section
+      ref={setRefs}
+      className={className}
+      aria-label="Platno za sestavljanje atomov"
+      onPointerDown={startMarquee}
+    >
       {items.length === 0 && <p className="sandbox-hint">Sem povleci atome</p>}
       {fusion?.ghosts.map((ghost) => (
         <FusionGhost key={`${fusion.key}-${ghost.id}`} {...ghost} />
@@ -185,12 +225,27 @@ function Sandbox({ items, rejection, fusion, liftedId, onBond, onRejectEnd }) {
             lifted={item.id === liftedId}
             nudge={nudgeFor(item)}
             appear={appear && { ...appear, ionizing: fusion.ionizing }}
+            selected={selectedIds.includes(item.id)}
+            groupOffset={groupOffset}
             onBondStart={startBond}
             onRejectEnd={onRejectEnd}
+            onDoubleClick={onItemDoubleClick}
           />
         )
       })}
       {bond && <BondPreview from={bond.from} to={bond.to} />}
+      {marquee && (
+        <div
+          className="sandbox-marquee"
+          style={{
+            left: marquee.left,
+            top: marquee.top,
+            width: marquee.right - marquee.left,
+            height: marquee.bottom - marquee.top,
+          }}
+          aria-hidden="true"
+        />
+      )}
     </section>
   )
 }
