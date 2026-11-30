@@ -9,7 +9,9 @@ Seznam atomov v stranski vrstici.
 | `name` | slovensko ime |
 | `group` | `nekovina` / `kovina` / `halogen` (barva v vrstici) |
 | `unlocked` | ali je atom na voljo na začetku |
-| `unlockLevel` | stopnja, na kateri se atom odklene (Mg, Ca: 3; S: 4) |
+| `unlockLevel` | stopnja, na kateri se atom odklene (Mg, Ca: 3; S: 4; Li, K, F, Br, I: 5) |
+| `mass` | relativna atomska masa (za molsko maso, `logic/molarMass.js`) |
+| `electronegativity` | elektronegativnost po Paulingu (za ΔEN, `logic/electronegativity.js`) |
 
 ## `src/data/molecules.json`
 Štirje deli: `substances` (snovi in fragmenti), `recipes`, `rejections` in `rejectionDefaults`.
@@ -21,7 +23,7 @@ Seznam atomov v stranski vrstici.
 | `id` | ASCII ID, npr. `"H2O"`, `"Ca(OH)2"` |
 | `formula` | zapis za prikaz z indeksi, npr. `"H₂O"` |
 | `name` | slovensko ime |
-| `level` | stopnja 1–4 |
+| `level` | stopnja 1–5 |
 | `kind` | `element` (molekula elementa), `compound` (spojina) ali `fragment` (vmesni delec) |
 | `bond` | `covalent` ali `ionic` |
 | `bondOrder` | 1 / 2 / 3 za enojno, dvojno, trojno kovalentno vez; `null` pri ionskih in mešanih |
@@ -30,9 +32,9 @@ Seznam atomov v stranski vrstici.
 | `description`, `foundIn`, `uses` | besedilo za infoboks (fragmenti nimajo `uses`) |
 | `hint` | namig (US11), samo pri stabilnih snoveh |
 | `freeElectrons` | samo pri fragmentih: koliko prostih elektronov ima delec |
-| `countsInProgress` | `false`, če snov ne šteje v napredek x/19 (SO₃) |
+| `countsInProgress` | `false`, če snov ne šteje v napredek x/27 (SO₃) |
 
-V igri je 19 snovi, ki štejejo v napredek (stopnje 4 / 6 / 4 / 5), dodatna snov SO₃
+V igri je 27 snovi, ki štejejo v napredek (stopnje 4 / 6 / 4 / 5 / 8), dodatna snov SO₃
 in 6 fragmentov: OH, CH, CH₂, CH₃, NH, NH₂.
 
 **Fragmenti** so realni, a nestabilni delci s prostimi elektroni (zato »hočejo« še eno vez).
@@ -40,7 +42,7 @@ Z njimi snovi gradimo po korakih: C → CH → CH₂ → CH₃ → CH₄, N → 
 Ne štejejo v napredek in ne gredo v inventar (obstajajo samo na platnu), so pa med odkritji
 (za mini infoboks).
 
-**Recept** (`recipes[]`, 46 receptov):
+**Recept** (`recipes[]`, 60 receptov):
 ```json
 { "reactants": ["C", "O2"], "products": ["CO", "O"], "type": "elementary", "note": "Nepopolno gorenje ogljika." }
 ```
@@ -70,7 +72,7 @@ explainRejection('H', 'H')     // → null (recept obstaja)
 `combine` sprejme ID-je ali objekte (`{ symbol }`, `{ id }`, `{ substanceId }`). Ob nalaganju se
 preverijo podatki: neznana snov, podvojen recept, recept brez točno dveh reaktantov ali zavrnitev,
 ki je hkrati recept, vržejo napako. `gameData.js` izvaža še `isFragment(id)`, `countsInProgress(id)`
-in `TOTAL_SUBSTANCES` (19).
+in `TOTAL_SUBSTANCES` (27).
 
 ## Globalno stanje – `src/context/`
 `<GameProvider>` (v `main.jsx`) hrani stanje z `useReducer`; v komponentah ga dobimo z `useGame()`.
@@ -89,13 +91,34 @@ Glavni produkt nastane na mestu cilja, ostanki 56 px desno od njega.
 
 `lastResult` pri neuspehu: `{ type: 'no-recipe', sourceId, targetId, reactants, reason }`.
 
-Akcije: `addToCanvas(substanceId, x, y)`, `moveOnCanvas(id, x, y)`, `removeFromCanvas(id)`,
+Akcije: `addToCanvas(substanceId, x, y)`, `moveOnCanvas(id, x, y)`, `moveMany(ids, dx, dy)`, `removeMany(ids)`, `undoRemove()`, `duplicate(ids, offset)`,
 `clearCanvas()`, `combineOnCanvas(sourceId, targetId)`, `dismissResult()`, `unlockAtom(symbol)`, `reset()`.
 Izpeljano: `discoveredSubstances` (brez fragmentov), `discoveredFragments`, `progress`
 (`{ discovered, total }`, brez fragmentov in SO₃), `isUnlocked(id)`, `getSubstance(id)`,
 `isFragment(id)`, `explainRejection(a, b)`.
 
 Reducer (`gameReducer.js`) je čista funkcija brez Reacta, zato je testiran v `gameReducer.test.js`.
+
+## `src/data/organic.json`
+Organske spojine za kviz (niso v laboratoriju): alkani, alkeni, alkini, alkoholi, aldehidi,
+ketoni, karboksilne kisline, halogenoalkani in amini.
+
+| polje | pomen |
+|---|---|
+| `id`, `name` | ID in sistematično ime, npr. `"propan-2-ol"` |
+| `trivialName` | neobvezno trivialno ime, npr. `"aceton"` |
+| `class` | skupina spojin, npr. `"alkohol"` |
+| `molecular` | molekulska formula, npr. `"C3H8O"` |
+| `chain` | členi glavne verige za racionalno formulo, npr. `["CH3", "CH", "CH3"]` |
+| `bonds` | neobvezno: red vezi med členi verige, npr. `[2, 1]` za propen |
+| `branches` | neobvezno: stranske skupine `{ at, label, bond?, up? }` |
+
+Test preveri, da se atomi iz `chain` in `branches` ujemajo z `molecular`.
+
+## `src/data/naming.js`
+`SYSTEMATIC_NAMES` (npr. `H2O` → `divodikov oksid`), `FUNCTIONAL_GROUPS` (skupina spojin →
+funkcionalna skupina) in `COMPOUND_CLASSES`. Napačne odgovore za sistematična imena tvori
+`prefixVariants` (`logic/naming.js`), ki zamenja predpone di-, tri-, tetra-.
 
 ## Testi
 `npm test` (vgrajeni test runner Node.js, brez dodatnih paketov). Testi med drugim preverijo,
