@@ -8,8 +8,8 @@ import './Journal.css'
 // substances – odkrite snovi (brez fragmentov); discoveries – [{ id, discoveredAt }] za čas odkritja;
 // newIds – ID-ji, označeni "novo", dokler jih uporabnik ne izbere; onSeen(id) odstrani oznako.
 // onReset – izbriše ves napredek (gumb "Začni znova" s potrditvijo v dveh korakih).
-function Journal({ substances = [], discoveries = [], newIds = [], achievements = [], onClose, onSeen, onReset }) {
-  const [selectedId, setSelectedId] = useState(null)
+function Journal({ substances = [], discoveries = [], newIds = [], achievements = [], initialSelectedId = null, onClose, onSeen, onReset }) {
+  const [selectedId, setSelectedId] = useState(initialSelectedId)
   const [confirmingReset, setConfirmingReset] = useState(false)
   const closeRef = useRef(null)
 

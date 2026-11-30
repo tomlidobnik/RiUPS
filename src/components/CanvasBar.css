@@ -1,0 +1,57 @@
+.canvas-bar {
+  bottom: 196px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px 8px 14px;
+  animation: canvas-bar-in 160ms ease-out;
+}
+
+.canvas-bar__label {
+  margin-right: 4px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-text);
+  white-space: nowrap;
+}
+
+.canvas-bar__button {
+  padding: 6px 10px;
+  font: inherit;
+  font-size: 0.85rem;
+  color: var(--color-text);
+  background-color: var(--color-surface);
+  border: 1.5px solid var(--color-border-soft);
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.canvas-bar__button:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.canvas-bar__button--danger:hover {
+  border-color: var(--color-danger);
+  color: var(--color-danger);
+}
+
+.canvas-bar__button:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+@keyframes canvas-bar-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .canvas-bar {
+    animation: none;
+  }
+}
