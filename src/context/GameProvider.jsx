@@ -57,7 +57,6 @@ function GameProvider({ children, initialState }) {
         dispatch({ type: ActionTypes.ADD_TO_CANVAS, substanceId, x, y }),
       moveOnCanvas: (id, x, y) => dispatch({ type: ActionTypes.MOVE_ON_CANVAS, id, x, y }),
       moveMany: (ids, dx, dy) => dispatch({ type: ActionTypes.MOVE_MANY, ids, dx, dy }),
-      removeFromCanvas: (id) => dispatch({ type: ActionTypes.REMOVE_FROM_CANVAS, ids: [id] }),
       removeMany: (ids) => dispatch({ type: ActionTypes.REMOVE_FROM_CANVAS, ids }),
       clearCanvas: () => dispatch({ type: ActionTypes.CLEAR_CANVAS }),
       undoRemove: () => dispatch({ type: ActionTypes.UNDO_REMOVE }),

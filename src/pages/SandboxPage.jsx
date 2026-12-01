@@ -11,15 +11,23 @@ import JournalButton from '../components/JournalButton.jsx'
 import Journal from '../components/Journal.jsx'
 import QuizButton from '../components/QuizButton.jsx'
 import AchievementToast from '../components/AchievementToast.jsx'
+import CanvasBar from '../components/CanvasBar.jsx'
 import ProgressBar from '../components/ProgressBar.jsx'
 import Sandbox, { SANDBOX_ID } from '../components/Sandbox.jsx'
 import { useGame } from '../context/useGame.js'
 import { dropPosition } from '../logic/dropPosition.js'
+import { itemsInRect, mergeSelection, toggleSelection } from '../logic/selection.js'
 import { getProgress } from '../logic/progress.js'
 import { ACHIEVEMENTS, unlockedAchievements } from '../logic/achievements.js'
 import { STAGES } from '../data/stages.js'
 import { atoms, getFeatured } from '../logic/gameData.js'
 import './SandboxPage.css'
+
+const DUPLICATE_OFFSET = 30
+const UNDO_VISIBLE_MS = 6000
+const CLICK_DISTANCE = 4
+
+const isTyping = (target) => ['INPUT', 'TEXTAREA', 'SELECT'].includes(target?.tagName)
 
 const metalSymbols = new Set(atoms.filter((atom) => atom.group === 'kovina').map((atom) => atom.symbol))
 
@@ -50,9 +58,13 @@ function SandboxPage() {
         discoveries,
         lastResult,
         allUnlocked,
+        removed,
         addToCanvas,
         moveOnCanvas,
-        removeFromCanvas,
+        moveMany,
+        removeMany,
+        undoRemove,
+        duplicate,
         combineOnCanvas,
         getSubstance,
         isFragment,
@@ -124,15 +136,81 @@ function SandboxPage() {
         }
     }
 
-    const openJournal = () => {
+    const [journalFocus, setJournalFocus] = useState(null)
+    const openJournal = (focusId = null) => {
+        setJournalFocus(focusId)
         setJournalOpen(true)
         setHasUnseenDiscovery(false)
     }
+
+    const [selectedIds, setSelectedIds] = useState([])
+    const [groupOffset, setGroupOffset] = useState(null)
+    const [undoVisible, setUndoVisible] = useState(false)
+    const selected = selectedIds.filter((id) => canvas.some((item) => item.id === id))
+
+    useEffect(() => {
+        if (!undoVisible) return
+        const timer = setTimeout(() => setUndoVisible(false), UNDO_VISIBLE_MS)
+        return () => clearTimeout(timer)
+    }, [undoVisible, removed])
+
+    const removeItems = (ids) => {
+        removeMany(ids)
+        setSelectedIds([])
+        setUndoVisible(true)
+    }
+
+    const undo = () => {
+        undoRemove()
+        setUndoVisible(false)
+    }
+
+    const handleMarqueeSelect = useCallback(
+        (rect, additive) => setSelectedIds((current) => mergeSelection(current, itemsInRect(canvas, rect), additive)),
+        [canvas],
+    )
+    const clearSelection = useCallback(() => setSelectedIds([]), [])
+
+    const handleItemDoubleClick = (id) => {
+        const item = canvas.find((candidate) => candidate.id === id)
+        if (discoveredSubstances.some((substance) => substance?.id === item?.substanceId)) {
+            openJournal(item.substanceId)
+            markSeen(item.substanceId)
+        }
+    }
+
+    useEffect(() => {
+        if (journalOpen) return
+        const onKey = (event) => {
+            if (isTyping(event.target)) return
+            const modifier = event.ctrlKey || event.metaKey
+            const key = event.key.toLowerCase()
+            if ((event.key === 'Delete' || event.key === 'Backspace') && selected.length > 0) {
+                event.preventDefault()
+                removeItems(selected)
+            } else if (event.key === 'Escape') {
+                setSelectedIds([])
+            } else if (modifier && key === 'a') {
+                event.preventDefault()
+                setSelectedIds(canvas.map((item) => item.id))
+            } else if (modifier && key === 'd' && selected.length > 0) {
+                event.preventDefault()
+                duplicate(selected, DUPLICATE_OFFSET)
+            } else if (modifier && key === 'z' && removed.length > 0) {
+                event.preventDefault()
+                undo()
+            }
+        }
+        window.addEventListener('keydown', onKey)
+        return () => window.removeEventListener('keydown', onKey)
+    })
     const markSeen = (id) => setNewIds((prev) => prev.filter((seen) => seen !== id))
 
     // Začni znova: izbriše shranjen napredek in počisti oznake dnevnika.
     const handleReset = () => {
         reset()
+        setSelectedIds([])
+        setUndoVisible(false)
         setKnownAchievements([])
         setToastQueue([])
         setNewIds([])
@@ -155,23 +233,39 @@ function SandboxPage() {
 
     const handleDragStart = ({ active }) => {
         const { substanceId, canvasId } = active.data.current
-        setDragged({ substanceId, fromPalette: !canvasId })
+        const group = Boolean(canvasId) && selected.length > 1 && selected.includes(canvasId)
+        setDragged({ substanceId, fromPalette: !canvasId, group })
         // Premik prestavi element na konec seznama in brskalnik bi animacije nastanka zagnal znova.
         if (canvasId) setLastBond(null)
     }
 
+    const handleDragMove = (event) => {
+        if (dragged?.group) setGroupOffset({ dx: event.delta.x, dy: event.delta.y })
+    }
+
     const handleDragEnd = (event) => {
+        const group = dragged?.group
         setDragged(null)
+        setGroupOffset(null)
         const { substanceId, canvasId, x, y } = event.active.data.current
         const target = event.over?.id
+        const clicked = canvasId && Math.hypot(event.delta.x, event.delta.y) < CLICK_DISTANCE
+
+        if (clicked) {
+            const { shiftKey, ctrlKey, metaKey } = event.activatorEvent ?? {}
+            setSelectedIds(toggleSelection(selected, canvasId, shiftKey || ctrlKey || metaKey))
+            return
+        }
 
         if (target === TRASH_ID) {
-            if (canvasId) removeFromCanvas(canvasId)
+            if (canvasId) removeItems(group ? selected : [canvasId])
             return
         }
         if (target !== SANDBOX_ID) return
 
-        if (canvasId) {
+        if (group) {
+            moveMany(selected, event.delta.x, event.delta.y)
+        } else if (canvasId) {
             moveOnCanvas(canvasId, x + event.delta.x, y + event.delta.y)
         } else {
             const drop = dropPosition(event)
@@ -187,8 +281,12 @@ function SandboxPage() {
             <DndContext
                 collisionDetection={pointerWithin}
                 onDragStart={handleDragStart}
+                onDragMove={handleDragMove}
                 onDragEnd={handleDragEnd}
-                onDragCancel={() => setDragged(null)}
+                onDragCancel={() => {
+                    setDragged(null)
+                    setGroupOffset(null)
+                }}
             >
                 <div className="sandbox-page">
                     {/* Platno čez cel zaslon */}
@@ -197,8 +295,13 @@ function SandboxPage() {
                         rejection={rejection}
                         fusion={fusion}
                         liftedId={liftedId}
+                        selectedIds={selected}
+                        groupOffset={groupOffset}
                         onBond={handleBond}
                         onRejectEnd={() => setLastBond(null)}
+                        onMarqueeSelect={handleMarqueeSelect}
+                        onEmptyClick={clearSelection}
+                        onItemDoubleClick={handleItemDoubleClick}
                     />
 
                     {/* Floating islands nad platnom */}
@@ -207,11 +310,22 @@ function SandboxPage() {
                         allUnlocked={allUnlocked}
                         onToggleUnlockAll={setUnlockAll}
                     />
-                    <TrashButton isDragging={dragged !== null} />
+                    <TrashButton
+                        isDragging={dragged !== null}
+                        onClick={() => selected.length > 0 && removeItems(selected)}
+                    />
+                    <CanvasBar
+                        selectedCount={selected.length}
+                        removedCount={undoVisible ? removed.length : 0}
+                        onDuplicate={() => duplicate(selected, DUPLICATE_OFFSET)}
+                        onDelete={() => removeItems(selected)}
+                        onClearSelection={clearSelection}
+                        onUndo={undo}
+                    />
                     <ProgressBar />
                     <QuizButton />
                     <JournalButton
-                        onClick={openJournal}
+                        onClick={() => openJournal()}
                         hasUnseen={hasUnseenDiscovery}
                         shakeKey={journalShake}
                     />
@@ -260,6 +374,7 @@ function SandboxPage() {
                     discoveries={discoveries}
                     newIds={newIds}
                     achievements={achievements}
+                    initialSelectedId={journalFocus}
                     onClose={() => setJournalOpen(false)}
                     onSeen={markSeen}
                     onReset={handleReset}

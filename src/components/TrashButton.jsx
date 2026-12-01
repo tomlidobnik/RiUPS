@@ -25,9 +25,9 @@ function TrashIcon() {
   )
 }
 
-// Floating island delete gumb (prek obstoječega removeFromCanvas v SandboxPage).
+// Floating island delete gumb (prek removeMany v SandboxPage).
 // isDragging – ali trenutno vlečemo kak element (takrat se ikona rahlo trese)
-function TrashButton({ isDragging = false }) {
+function TrashButton({ isDragging = false, onClick }) {
   const { setNodeRef, isOver, active } = useDroppable({ id: TRASH_ID })
   const armed = isOver && Boolean(active?.data.current?.canvasId)
 
@@ -45,7 +45,8 @@ function TrashButton({ isDragging = false }) {
       ref={setNodeRef}
       type="button"
       className={className}
-      aria-label="Koš – povleci element sem za brisanje"
+      onClick={onClick}
+      aria-label="Koš – povleci element sem ali izbriši izbrane elemente"
     >
       <span className="trash-island__icon">
         <TrashIcon />
