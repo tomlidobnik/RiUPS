@@ -38,7 +38,7 @@ Ključni razlogi: ločena in testirana logika, podatkovno vodena vsebina in tema
 | 26. 11. | Novi elementi, stopnja 5, organske spojine, poimenovanje | ✔ |
 | 28. 11. | Prenovljen kviz | ✔ |
 | 1. 12. | Izbiranje, premikanje in brisanje več elementov | ✔ |
-| 6. 12. | Testiranje, poročila, oddaja | |
+| 6. 12. | Testiranje, poročila, oddaja | ✔ |
 
 ## 4. Izvedene nadgradnje
 
